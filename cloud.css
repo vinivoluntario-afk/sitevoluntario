@@ -1,0 +1,7 @@
+.demo-banner{max-width:1088px;margin:0 auto;padding:10px 18px;border-radius:7px;background:#fff0d3;color:#765523;font-size:11px;line-height:1.5;text-align:center}
+.product-display{position:relative;display:grid;place-items:center;width:min(73%,300px);aspect-ratio:1;background:#fffdf7;border:13px solid #ece8dc;border-radius:50%;box-shadow:0 18px 45px #34423413;transform:rotate(-10deg)}
+.product-display:after{content:'';position:absolute;inset:13px;border:1px solid #e4dfd2;border-radius:50%}
+.product-symbol{font-size:112px;filter:drop-shadow(0 8px 8px #5a483222)}
+@media(max-width:760px){.product-display{width:230px}.product-symbol{font-size:87px}}
+@media(max-width:460px){.product-display{width:205px}.product-symbol{font-size:78px}}
+@media(max-width:760px){.demo-banner{margin:0 6%}}

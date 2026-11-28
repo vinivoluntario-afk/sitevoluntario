@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f2eb">
+  <title>Vitrine da Loja</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="cloud.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#inicio" aria-label="Vitrine da loja, início"><span class="brand-mark">✳</span><span id="brand-name">Sua Loja</span></a>
+    <button class="admin-entry" id="admin-entry" type="button">Área da loja <span aria-hidden="true">↗</span></button>
+  </header>
+  <div class="demo-banner" id="demo-banner" hidden>Modo de demonstração: para os clientes verem seus itens em outros aparelhos, conecte o banco compartilhado. Veja o README.</div>
+
+  <main id="inicio">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">CONHEÇA A NOSSA LOJA</p>
+        <h1 id="shop-title">Sua<br><em>Loja</em></h1>
+        <p class="hero-description" id="shop-description">Conheça nossos produtos e encontre o que procura.</p>
+        <a class="contact-link" id="contact-link" href="#cardapio">Explorar produtos <span>↓</span></a>
+      </div>
+      <div class="hero-art" aria-hidden="true"><span class="sun"></span><span class="product-display"><span class="product-symbol">🛍️</span></span><span class="art-note">escolhas<br>pra você</span><span class="sparkle">✳</span></div>
+    </section>
+
+    <section class="menu-section" id="cardapio">
+      <div class="section-heading"><div><p class="eyebrow">EXPLORE A VITRINE</p><h2>Produtos para você<span>.</span></h2></div><p class="menu-hint">Navegue pelas categorias<br>e encontre o que procura.</p></div>
+      <nav class="category-tabs" id="category-tabs" aria-label="Categorias de produtos"></nav>
+      <div class="menu-grid" id="menu-grid" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <footer><span>encontre sua próxima escolha ✳</span><span id="footer-name">Sua Loja</span></footer>
+
+  <dialog id="login-dialog" class="dialog">
+    <form id="login-form" class="dialog-card">
+      <button class="close-button" type="button" data-close="login-dialog" aria-label="Fechar">×</button>
+      <p class="eyebrow">BEM-VINDO DE VOLTA</p><h2>Área da loja</h2>
+      <p class="dialog-copy">Entre para cuidar da vitrine e dos produtos.</p>
+      <label>Usuário<input name="username" autocomplete="username" required></label>
+      <label>Senha<input name="password" type="password" autocomplete="current-password" required></label>
+      <p class="form-error" id="login-error" role="alert"></p>
+      <button class="button button-primary full" type="submit">Entrar <span>→</span></button>
+      <p class="demo-note">Acesso de demonstração: <b>lojista</b> / <b>vitrine123</b></p>
+      <p class="security-note">Este acesso é demonstrativo e não oferece proteção real. Não use uma senha pessoal.</p>
+    </form>
+  </dialog>
+
+  <dialog id="admin-dialog" class="dialog admin-dialog">
+    <div class="admin-panel">
+      <div class="admin-top"><div><p class="eyebrow">SEU ESPAÇO</p><h2>Editar vitrine</h2></div><button class="close-button" type="button" data-close="admin-dialog" aria-label="Fechar">×</button></div>
+      <p class="admin-intro">Cadastre e organize os produtos da sua loja.</p>
+      <form id="settings-form" class="settings-form">
+        <label>Nome do negócio<input name="shopName" maxlength="48" required></label>
+        <label>Uma frase sobre você<input name="shopDescription" maxlength="110"></label>
+        <label>WhatsApp para pedidos <small>(opcional, com DDI e DDD)</small><input name="whatsapp" inputmode="tel" placeholder="5571999999999"></label>
+        <button class="button button-secondary" type="submit">Salvar apresentação</button>
+      </form>
+      <div class="admin-divider"></div>
+      <div class="admin-subheading"><div><p class="eyebrow">PRODUTOS DA LOJA</p><h3 id="item-form-title">Adicionar produto</h3></div></div>
+      <form id="item-form" class="item-form">
+        <input type="hidden" name="id">
+        <div class="form-two"><label>Nome do produto<input name="name" maxlength="48" required placeholder="Ex.: Bolsa transversal"></label><label>Preço (R$)<input name="price" type="number" min="0" step="0.01" required placeholder="89,90"></label></div>
+        <label>Descrição<textarea name="description" maxlength="140" rows="2" placeholder="Detalhes, materiais, tamanhos ou características..."></textarea></label>
+        <div class="form-two"><label>Rótulo / categoria<input name="category" maxlength="28" required placeholder="Ex.: Acessórios"></label><label>Foto do produto<input name="photo" type="file" accept="image/*"><small class="file-help">Opcional · a imagem é reduzida para caber melhor.</small></label></div>
+        <div id="photo-preview-wrap" class="photo-preview-wrap" hidden><img id="photo-preview" alt="Prévia da foto"><button type="button" id="remove-photo" class="text-button">Remover foto</button></div>
+        <div class="form-actions"><button class="button button-primary" type="submit" id="save-item">Adicionar produto <span>→</span></button><button class="button button-quiet" type="button" id="cancel-edit" hidden>Cancelar edição</button></div>
+      </form>
+      <div class="admin-divider"></div>
+      <div class="admin-subheading list-heading"><div><p class="eyebrow">NA SUA VITRINE</p><h3>Produtos cadastrados <span id="item-count">0</span></h3></div></div>
+      <div class="admin-items" id="admin-items"></div>
+      <div class="admin-bottom"><span>Os dados ficam neste dispositivo.</span><button class="text-button" id="logout-button" type="button">Sair da área da loja</button></div>
+    </div>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="cloud-config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
