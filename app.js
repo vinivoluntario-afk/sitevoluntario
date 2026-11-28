@@ -3,9 +3,8 @@
 
   // Sem configuração de nuvem, o site usa apenas o armazenamento local de demonstração.
   const STORAGE_KEY = 'feito-por-aqui-cardapio-v1';
-  const AUTH_KEY = 'feito-por-aqui-auth';
   const cloud = window.MENU_CONFIG || {};
-  const cloudEnabled = Boolean(cloud.supabaseUrl && cloud.supabaseAnonKey);
+  const cloudEnabled = Boolean(cloud.supabaseUrl && cloud.supabaseAnonKey && cloud.supabaseAnonKey !== 'SUA_PUBLISHABLE_KEY');
   const DEMO_LOGIN = { username: 'lojista', password: 'vitrine123' };
   const starter = {
     shopName: 'Sua Loja',
@@ -22,6 +21,7 @@
   const itemForm = $('#item-form');
   const settingsForm = $('#settings-form');
   let data = structuredClone(starter);
+  let isAdminMode = sessionStorage.getItem('feito-por-aqui-admin') === 'sim';
   let activeCategory = 'Todos';
   let pendingPhoto = '';
   let photoChanged = false;
@@ -35,11 +35,6 @@
       console.warn('Não foi possível ler o cardápio salvo.', error);
     }
     return structuredClone(starter);
-  }
-
-  function authSession() {
-    try { return JSON.parse(sessionStorage.getItem(AUTH_KEY) || 'null'); }
-    catch { return null; }
   }
 
   async function loadData() {
@@ -69,27 +64,12 @@
       return false;
     }
     if (!cloudEnabled) return true;
-    let session = authSession();
-    if (!session?.access_token) {
-      showToast('Entre novamente na área do vendedor para salvar.');
-      return false;
-    }
     try {
-      if (session.refresh_token && session.expires_at && session.expires_at * 1000 < Date.now() + 60000) {
-        const refreshed = await fetch(`${cloud.supabaseUrl.replace(/\/$/, '')}/auth/v1/token?grant_type=refresh_token`, {
-          method: 'POST',
-          headers: { apikey: cloud.supabaseAnonKey, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ refresh_token: session.refresh_token })
-        });
-        if (!refreshed.ok) throw new Error('Sua sessão expirou. Saia e entre novamente.');
-        session = await refreshed.json();
-        sessionStorage.setItem(AUTH_KEY, JSON.stringify(session));
-      }
       const response = await fetch(`${cloud.supabaseUrl.replace(/\/$/, '')}/rest/v1/site_menu?on_conflict=id`, {
         method: 'POST',
         headers: {
           apikey: cloud.supabaseAnonKey,
-          Authorization: `Bearer ${session.access_token}`,
+          Authorization: `Bearer ${cloud.supabaseAnonKey}`,
           'Content-Type': 'application/json',
           Prefer: 'resolution=merge-duplicates,return=minimal'
         },
@@ -120,6 +100,9 @@
   }
 
   function render() {
+    document.body.classList.toggle('admin-mode', isAdminMode);
+    $('#add-product-fab').hidden = !isAdminMode;
+    $('#admin-entry').innerHTML = isAdminMode ? 'Sair da edição <span aria-hidden="true">↗</span>' : 'Área da loja <span aria-hidden="true">↗</span>';
     const shopName = data.shopName.trim() || starter.shopName;
     $('#shop-title').innerHTML = `${escapeHtml(shopName).replace(/\s+/, '<br><em>')}<\/em>`;
     if (!shopName.includes(' ')) $('#shop-title').innerHTML = `${escapeHtml(shopName)}<br><em>Vitrine</em>`;
@@ -138,7 +121,8 @@
     }
     grid.innerHTML = visible.map((item) => {
       const order = whatsappUrl(item);
-      return `<article class="menu-card"><div class="item-photo">${item.photo ? `<img src="${item.photo}" alt="${escapeHtml(item.name)}" loading="lazy">` : '<span class="placeholder" aria-hidden="true">✳</span>'}</div><div class="item-info"><div class="item-top"><h3>${escapeHtml(item.name)}</h3><span class="item-price">R$ ${priceValue(item.price)}</span></div><p class="item-description">${escapeHtml(item.description || 'Consulte detalhes e disponibilidade.')}</p><span class="item-category">${escapeHtml(item.category)}</span>${order ? `<a class="order-link" href="${order}" target="_blank" rel="noopener">Consultar pelo WhatsApp ↗</a>` : ''}</div></article>`;
+      const deleteControl = isAdminMode ? `<button class="product-delete" type="button" data-delete-product="${escapeHtml(item.id)}" aria-label="Remover ${escapeHtml(item.name)}" title="Remover produto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg></button>` : '';
+      return `<article class="menu-card"><div class="item-photo">${item.photo ? `<img src="${item.photo}" alt="${escapeHtml(item.name)}" loading="lazy">` : '<span class="placeholder" aria-hidden="true">✳</span>'}${deleteControl}</div><div class="item-info"><div class="item-top"><h3>${escapeHtml(item.name)}</h3><span class="item-price">R$ ${priceValue(item.price)}</span></div><p class="item-description">${escapeHtml(item.description || 'Consulte detalhes e disponibilidade.')}</p><span class="item-category">${escapeHtml(item.category)}</span>${order ? `<a class="order-link" href="${order}" target="_blank" rel="noopener">Consultar pelo WhatsApp ↗</a>` : ''}</div></article>`;
     }).join('');
   }
 
@@ -146,6 +130,7 @@
     settingsForm.elements.shopName.value = data.shopName;
     settingsForm.elements.shopDescription.value = data.shopDescription;
     settingsForm.elements.whatsapp.value = data.whatsapp;
+    $('.admin-bottom > span').textContent = cloudEnabled ? 'As alterações são compartilhadas com os clientes.' : 'Os dados ficam neste dispositivo.';
     $('#item-count').textContent = `(${data.items.length})`;
     const list = $('#admin-items');
     if (!data.items.length) {
@@ -198,45 +183,35 @@
   }
 
   $('#admin-entry').addEventListener('click', () => {
-    if (cloudEnabled ? Boolean(authSession()?.access_token) : sessionStorage.getItem('feito-por-aqui-admin') === 'sim') {
-      renderAdmin();
-      adminDialog.showModal();
+    if (isAdminMode) {
+      isAdminMode = false;
+      sessionStorage.removeItem('feito-por-aqui-admin');
+      render();
     } else {
       $('#login-error').textContent = '';
       loginDialog.showModal();
     }
   });
 
-  $('#login-form').addEventListener('submit', async (event) => {
+  $('#login-form').addEventListener('submit', (event) => {
     event.preventDefault();
     const form = event.currentTarget;
-    let loggedIn = false;
-    if (cloudEnabled) {
-      try {
-        const response = await fetch(`${cloud.supabaseUrl.replace(/\/$/, '')}/auth/v1/token?grant_type=password`, {
-          method: 'POST',
-          headers: { apikey: cloud.supabaseAnonKey, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: form.elements.username.value.trim(), password: form.elements.password.value })
-        });
-        const result = await response.json();
-        if (!response.ok) throw new Error(result.msg || result.message || 'E-mail ou senha incorretos.');
-        sessionStorage.setItem(AUTH_KEY, JSON.stringify(result));
-        loggedIn = true;
-      } catch (error) {
-        $('#login-error').textContent = error.message;
-      }
-    } else if (form.elements.username.value === DEMO_LOGIN.username && form.elements.password.value === DEMO_LOGIN.password) {
+    if (form.elements.username.value === DEMO_LOGIN.username && form.elements.password.value === DEMO_LOGIN.password) {
       sessionStorage.setItem('feito-por-aqui-admin', 'sim');
-      loggedIn = true;
-    }
-    if (loggedIn) {
+      isAdminMode = true;
       form.reset();
       loginDialog.close();
-      renderAdmin();
-      adminDialog.showModal();
+      render();
     } else {
       $('#login-error').textContent = 'Usuário ou senha incorretos.';
     }
+  });
+
+  $('#add-product-fab').addEventListener('click', () => {
+    clearItemForm();
+    renderAdmin();
+    adminDialog.showModal();
+    itemForm.scrollIntoView({ block: 'start' });
   });
 
   document.querySelectorAll('[data-close]').forEach((button) => button.addEventListener('click', () => {
@@ -257,6 +232,24 @@
     if (!button) return;
     activeCategory = button.dataset.category;
     render();
+  });
+
+  grid.addEventListener('click', async (event) => {
+    const button = event.target.closest('[data-delete-product]');
+    if (!button || !isAdminMode) return;
+    const productId = button.dataset.deleteProduct;
+    const product = data.items.find((item) => item.id === productId);
+    if (!product || !window.confirm(`Remover “${product.name}” da vitrine?`)) return;
+    const previousItems = data.items;
+    data.items = data.items.filter((item) => item.id !== productId);
+    if (await persist()) {
+      render();
+      renderAdmin();
+      showToast('Produto removido.');
+    } else {
+      data.items = previousItems;
+      render();
+    }
   });
 
   settingsForm.addEventListener('submit', async (event) => {
@@ -355,20 +348,13 @@
 
   $('#logout-button').addEventListener('click', () => {
     sessionStorage.removeItem('feito-por-aqui-admin');
-    sessionStorage.removeItem(AUTH_KEY);
+    isAdminMode = false;
     clearItemForm();
     adminDialog.close();
-    showToast('Você saiu da área do vendedor.');
+    render();
+    showToast('Você saiu da área da loja.');
   });
 
-  if (cloudEnabled) {
-    $('.demo-note').hidden = true;
-    $('.security-note').textContent = 'Acesso administrativo protegido pela autenticação do Supabase.';
-    $('.dialog label').firstChild.textContent = 'E-mail do administrador';
-    $('#login-form [name="username"]').type = 'email';
-    $('#login-form [name="username"]').autocomplete = 'email';
-  } else {
-    $('#demo-banner').hidden = false;
-  }
+  if (!cloudEnabled) $('#demo-banner').hidden = false;
   loadData().then((loaded) => { data = loaded; render(); });
 })();

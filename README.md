@@ -9,7 +9,7 @@ Abra `index.html` no navegador. Entre em **Área da loja** com o acesso de demon
 - Usuário: `lojista`
 - Senha: `vitrine123`
 
-Cadastre produtos pela área do vendedor. Cada rótulo usado nos produtos cria uma categoria automaticamente. Configure o nome, a apresentação e o WhatsApp da loja. As fotos são reduzidas no navegador antes de serem guardadas.
+Cadastre produtos pela área da loja. Cada rótulo usado nos produtos cria uma categoria automaticamente. Configure o nome, a apresentação e o WhatsApp da loja. As fotos são reduzidas no navegador antes de serem guardadas. Ao entrar no modo de edição, use a lixeira no próprio produto para removê-lo ou o botão `+` para cadastrar outro.
 
 ## Publicar gratuitamente
 
@@ -19,7 +19,7 @@ Os arquivos podem ser publicados em hospedagem estática, como GitHub Pages, Net
 
 O site agora aceita um banco Supabase compartilhado. Sem configurá-lo, continua em modo de demonstração local: os itens não chegam aos aparelhos dos clientes. Para conectar:
 
-1. Crie um projeto Supabase e, em **Authentication → Providers**, deixe habilitado apenas o provedor de e-mail. Desative o cadastro público de novos usuários.
+1. Crie um projeto Supabase.
 2. Em **SQL Editor**, execute:
 
 ```sql
@@ -31,27 +31,28 @@ create table if not exists public.site_menu (
 alter table public.site_menu enable row level security;
 revoke all on table public.site_menu from public, anon, authenticated;
 grant select on public.site_menu to anon, authenticated;
-grant insert, update on public.site_menu to authenticated;
+grant insert, update on public.site_menu to anon;
 
 drop policy if exists "Anyone can read the menu" on public.site_menu;
 create policy "Anyone can read the menu" on public.site_menu
   for select to anon, authenticated using (true);
 
 drop policy if exists "Signed in admins can add the menu" on public.site_menu;
-create policy "Signed in admins can add the menu" on public.site_menu
-  for insert to authenticated with check (id = 1);
+drop policy if exists "Demo login users can add the menu" on public.site_menu;
+create policy "Demo login users can add the menu" on public.site_menu
+  for insert to anon with check (id = 1);
 
 drop policy if exists "Signed in admins can update the menu" on public.site_menu;
-create policy "Signed in admins can update the menu" on public.site_menu
-  for update to authenticated using (id = 1) with check (id = 1);
+drop policy if exists "Demo login users can update the menu" on public.site_menu;
+create policy "Demo login users can update the menu" on public.site_menu
+  for update to anon using (id = 1) with check (id = 1);
 
 insert into public.site_menu (id) values (1) on conflict (id) do nothing;
 ```
 
-3. Em **Authentication → Users**, crie o usuário administrativo com e-mail e senha. O vendedor usará esse e-mail e senha na área do vendedor.
-4. Copie a **Project URL** e a chave pública **anon** (ou **publishable**) em **Project Settings → API Keys** para os campos `supabaseUrl` e `supabaseAnonKey` em `cloud-config.js`.
-5. Publique todos os arquivos desta pasta em um serviço de hospedagem estática. A URL pública do site pode ser compartilhada com os clientes.
+3. Copie a **Project URL** e a chave pública **anon** (ou **publishable**) em **Project Settings → API Keys** para os campos `supabaseUrl` e `supabaseAnonKey` em `cloud-config.js`.
+4. Publique todos os arquivos desta pasta em um serviço de hospedagem estática. A URL pública do site pode ser compartilhada com os clientes.
 
-Com a conexão ativa, qualquer visitante pode ler a vitrine e as alterações feitas pelo usuário autenticado são salvas no banco compartilhado. A chave pública no navegador é esperada; a proteção de escrita vem das políticas RLS acima e de manter o cadastro público desativado. Nunca coloque a `service_role` key no site. As fotos desta versão ficam no próprio registro da vitrine, reduzidas no navegador; para muitos produtos/fotos, configure também o Supabase Storage.
+Com a conexão ativa, qualquer visitante pode ler a vitrine e as alterações são salvas no banco compartilhado. O acesso `lojista` / `vitrine123` é apenas uma trava visual no navegador: como foi pedido um único login de demonstração, as políticas permitem gravações anônimas e uma pessoa técnica pode alterá-las sem passar pela tela de login. Não use essa configuração para dados que precisem de proteção contra alterações. Nunca coloque a `service_role` key no site. As fotos desta versão ficam no próprio registro da vitrine, reduzidas no navegador; para muitos produtos/fotos, configure também o Supabase Storage.
 
-O usuário e senha de demonstração `lojista` / `vitrine123` só funcionam sem configuração de nuvem. Com o Supabase ativo, o site pede o e-mail e a senha do usuário administrativo criado no painel.
+O usuário e senha de demonstração `lojista` / `vitrine123` são usados tanto no modo local quanto com o Supabase ativo.
