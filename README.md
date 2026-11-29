@@ -9,7 +9,7 @@ Abra `index.html` no navegador. Entre em **Área da loja** com o acesso de demon
 - Usuário: `lojista`
 - Senha: `vitrine123`
 
-Cadastre produtos pela área da loja. Crie rótulos no botão **Rótulos**; eles aparecem como abas e podem ser escolhidos no seletor do formulário de produto. Nome, descrição e WhatsApp da loja são editados pelo botão **Editar loja** no topo durante o modo de edição. As fotos são reduzidas no navegador antes de serem guardadas. Ao entrar no modo de edição, use a lixeira no próprio produto para removê-lo ou o botão `+` para cadastrar outro.
+Cadastre produtos pela área da loja. Crie rótulos no botão **Rótulos**; eles aparecem como abas e podem ser escolhidos no seletor do formulário de produto. Na lista de rótulos, a lixeira remove o rótulo e deixa os produtos associados sem rótulo. No modo de edição, use os ícones no próprio produto para editar ou remover; o botão `+` abre o cadastro. Nome, descrição e WhatsApp da loja são editados pelo botão **Editar loja** no topo. As fotos são reduzidas no navegador antes de serem guardadas.
 
 ## Publicar gratuitamente
 

@@ -152,15 +152,16 @@
     const allTabs = ['Todos', ...categories];
     updateCategoryPicker();
     tabs.innerHTML = allTabs.map((category) => `<button class="category-tab${category === activeCategory ? ' active' : ''}" type="button" data-category="${escapeHtml(category)}" aria-pressed="${category === activeCategory}">${escapeHtml(category)}</button>`).join('');
-    const visible = data.items.filter((item) => activeCategory === 'Todos' || item.category.trim() === activeCategory);
+    const visible = data.items.filter((item) => activeCategory === 'Todos' || (item.category || '').trim() === activeCategory);
     if (!visible.length) {
       grid.innerHTML = `<div class="empty-state"><span class="empty-icon">✳</span><h3>${data.items.length ? 'Ainda não há produtos por aqui' : 'A vitrine está sendo preparada'}</h3><p>${data.items.length ? 'Escolha outra categoria para ver mais.' : 'Volte em breve para conhecer os produtos da loja.'}</p></div>`;
       return;
     }
     grid.innerHTML = visible.map((item) => {
       const order = whatsappUrl(item);
-      const deleteControl = isAdminMode ? `<button class="product-delete" type="button" data-delete-product="${escapeHtml(item.id)}" aria-label="Remover ${escapeHtml(item.name)}" title="Remover produto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg></button>` : '';
-      return `<article class="menu-card"><div class="item-photo">${item.photo ? `<img src="${item.photo}" alt="${escapeHtml(item.name)}" loading="lazy">` : '<span class="placeholder" aria-hidden="true">✳</span>'}${deleteControl}</div><div class="item-info"><div class="item-top"><h3>${escapeHtml(item.name)}</h3><span class="item-price">R$ ${priceValue(item.price)}</span></div><p class="item-description">${escapeHtml(item.description || 'Consulte detalhes e disponibilidade.')}</p><span class="item-category">${escapeHtml(item.category)}</span>${order ? `<a class="order-link" href="${order}" target="_blank" rel="noopener">Consultar pelo WhatsApp ↗</a>` : ''}</div></article>`;
+      const productControls = isAdminMode ? `<div class="product-actions"><button class="product-edit" type="button" data-edit-product="${escapeHtml(item.id)}" aria-label="Editar ${escapeHtml(item.name)}" title="Editar produto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20Z"/></svg></button><button class="product-delete" type="button" data-delete-product="${escapeHtml(item.id)}" aria-label="Remover ${escapeHtml(item.name)}" title="Remover produto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg></button></div>` : '';
+      const itemLabel = item.category ? `<span class="item-category">${escapeHtml(item.category)}</span>` : '';
+      return `<article class="menu-card"><div class="item-photo">${item.photo ? `<img src="${item.photo}" alt="${escapeHtml(item.name)}" loading="lazy">` : '<span class="placeholder" aria-hidden="true">✳</span>'}${productControls}</div><div class="item-info"><div class="item-top"><h3>${escapeHtml(item.name)}</h3><span class="item-price">R$ ${priceValue(item.price)}</span></div><p class="item-description">${escapeHtml(item.description || 'Consulte detalhes e disponibilidade.')}</p>${itemLabel}${order ? `<a class="order-link" href="${order}" target="_blank" rel="noopener">Consultar pelo WhatsApp ↗</a>` : ''}</div></article>`;
     }).join('');
   }
 
@@ -172,13 +173,13 @@
     $('#item-count').textContent = `(${data.items.length})`;
     updateCategoryPicker();
     const labels = categoryNames();
-    $('#label-list').innerHTML = labels.length ? labels.map((name) => `<span class="label-chip">${escapeHtml(name)}</span>`).join('') : '<span class="admin-empty">Nenhum rótulo criado ainda.</span>';
+    $('#label-list').innerHTML = labels.length ? labels.map((name) => `<span class="label-chip"><span>${escapeHtml(name)}</span><button class="label-delete" type="button" data-delete-label="${escapeHtml(name)}" aria-label="Remover rótulo ${escapeHtml(name)}" title="Remover rótulo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg></button></span>`).join('') : '<span class="admin-empty">Nenhum rótulo criado ainda.</span>';
     const list = $('#admin-items');
     if (!data.items.length) {
       list.innerHTML = '<div class="admin-empty">Nenhum item cadastrado ainda.</div>';
       return;
     }
-    list.innerHTML = data.items.map((item) => `<div class="admin-item"><div class="admin-thumb">${item.photo ? `<img src="${item.photo}" alt="">` : '✳'}</div><div class="admin-item-info"><strong>${escapeHtml(item.name)}</strong><span>${escapeHtml(item.category)} · R$ ${priceValue(item.price)}</span></div><div class="admin-item-actions"><button type="button" data-edit="${escapeHtml(item.id)}">Editar</button><button type="button" data-delete="${escapeHtml(item.id)}">Excluir</button></div></div>`).join('');
+    list.innerHTML = data.items.map((item) => `<div class="admin-item"><div class="admin-thumb">${item.photo ? `<img src="${item.photo}" alt="">` : '✳'}</div><div class="admin-item-info"><strong>${escapeHtml(item.name)}</strong><span>${escapeHtml(item.category || 'Sem rótulo')} · R$ ${priceValue(item.price)}</span></div><div class="admin-item-actions"><button type="button" data-edit="${escapeHtml(item.id)}">Editar</button><button type="button" data-delete="${escapeHtml(item.id)}">Excluir</button></div></div>`).join('');
   }
 
   function showToast(message) {
@@ -199,6 +200,34 @@
     $('#item-form-title').textContent = 'Adicionar produto';
     $('#save-item').innerHTML = 'Adicionar produto <span>→</span>';
     $('#cancel-edit').hidden = true;
+  }
+
+  function startProductEdit(id, openDialog = false) {
+    const item = data.items.find((entry) => entry.id === id);
+    if (!item) return;
+    if (openDialog) {
+      clearItemForm();
+      renderAdmin();
+      adminDialog.showModal();
+    }
+    itemForm.elements.id.value = item.id;
+    itemForm.elements.name.value = item.name;
+    itemForm.elements.price.value = item.price;
+    itemForm.elements.description.value = item.description;
+    updateCategoryPicker(item.category || '');
+    pendingPhoto = item.photo || '';
+    photoChanged = false;
+    if (pendingPhoto) {
+      $('#photo-preview').src = pendingPhoto;
+      $('#photo-preview-wrap').hidden = false;
+    } else {
+      $('#photo-preview').removeAttribute('src');
+      $('#photo-preview-wrap').hidden = true;
+    }
+    $('#item-form-title').textContent = 'Editar produto';
+    $('#save-item').innerHTML = 'Salvar alterações <span>→</span>';
+    $('#cancel-edit').hidden = false;
+    itemForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   function fileToDataUrl(file) {
@@ -291,6 +320,29 @@
     }
   });
 
+  $('#label-list').addEventListener('click', async (event) => {
+    const button = event.target.closest('[data-delete-label]');
+    if (!button) return;
+    const name = button.dataset.deleteLabel;
+    const assigned = data.items.filter((item) => (item.category || '').toLocaleLowerCase() === name.toLocaleLowerCase());
+    const prompt = assigned.length
+      ? `Remover o rótulo “${name}”? ${assigned.length} produto(s) ficarão sem rótulo.`
+      : `Remover o rótulo “${name}”?`;
+    if (!window.confirm(prompt)) return;
+    const previousCategories = data.categories;
+    const previousItems = data.items;
+    data.categories = (data.categories || []).filter((label) => label.toLocaleLowerCase() !== name.toLocaleLowerCase());
+    data.items = data.items.map((item) => (item.category || '').toLocaleLowerCase() === name.toLocaleLowerCase() ? { ...item, category: '' } : item);
+    if (await persist()) {
+      render();
+      renderAdmin();
+      showToast('Rótulo removido.');
+    } else {
+      data.categories = previousCategories;
+      data.items = previousItems;
+    }
+  });
+
   document.querySelectorAll('[data-close]').forEach((button) => button.addEventListener('click', () => {
     const dialog = document.getElementById(button.dataset.close);
     dialog.close();
@@ -313,6 +365,11 @@
   });
 
   grid.addEventListener('click', async (event) => {
+    const editButton = event.target.closest('[data-edit-product]');
+    if (editButton && isAdminMode) {
+      startProductEdit(editButton.dataset.editProduct, true);
+      return;
+    }
     const button = event.target.closest('[data-delete-product]');
     if (!button || !isAdminMode) return;
     const productId = button.dataset.deleteProduct;
@@ -392,26 +449,12 @@
 
   $('#cancel-edit').addEventListener('click', clearItemForm);
   $('#admin-items').addEventListener('click', async (event) => {
-    const editId = event.target.dataset.edit;
-    const deleteId = event.target.dataset.delete;
+    const editButton = event.target.closest('[data-edit]');
+    const deleteButton = event.target.closest('[data-delete]');
+    const editId = editButton?.dataset.edit;
+    const deleteId = deleteButton?.dataset.delete;
     if (editId) {
-      const item = data.items.find((entry) => entry.id === editId);
-      if (!item) return;
-      itemForm.elements.id.value = item.id;
-      itemForm.elements.name.value = item.name;
-      itemForm.elements.price.value = item.price;
-      itemForm.elements.description.value = item.description;
-      itemForm.elements.category.value = item.category;
-      pendingPhoto = item.photo || '';
-      photoChanged = false;
-      if (pendingPhoto) {
-        $('#photo-preview').src = pendingPhoto;
-        $('#photo-preview-wrap').hidden = false;
-      }
-      $('#item-form-title').textContent = 'Editar item';
-      $('#save-item').innerHTML = 'Salvar alterações <span>→</span>';
-      $('#cancel-edit').hidden = false;
-      itemForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      startProductEdit(editId);
     }
     if (deleteId) {
       const item = data.items.find((entry) => entry.id === deleteId);
