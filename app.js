@@ -102,6 +102,17 @@
     return `https://wa.me/${number}?text=${text}`;
   }
 
+  function formatPhoneNumber(value) {
+    const digits = String(value || '').replace(/\D/g, '');
+    if (!digits) return '';
+    if (digits.startsWith('55') && digits.length >= 12) {
+      const area = digits.slice(2, 4);
+      const local = digits.slice(4);
+      return `+55 (${area}) ${local.slice(0, -4)}-${local.slice(-4)}`;
+    }
+    return `+${digits}`;
+  }
+
   function categoryNames() {
     const names = [...(data.categories || []), ...data.items.map((item) => item.category || '')]
       .map((name) => String(name).trim()).filter(Boolean);
@@ -129,6 +140,13 @@
     document.title = `${shopName} | Vitrine de Produtos`;
     $('#shop-description').textContent = data.shopDescription || 'Conheça nossos produtos e encontre o que procura.';
     $('#footer-name').textContent = data.shopName;
+    const whatsappDigits = (data.whatsapp || '').replace(/\D/g, '');
+    const whatsappContact = $('#shop-whatsapp');
+    whatsappContact.hidden = !whatsappDigits;
+    if (whatsappDigits) {
+      whatsappContact.href = `https://wa.me/${whatsappDigits}`;
+      $('#shop-whatsapp-number').textContent = formatPhoneNumber(whatsappDigits);
+    }
     const categories = categoryNames();
     if (!categories.includes(activeCategory)) activeCategory = 'Todos';
     const allTabs = ['Todos', ...categories];
