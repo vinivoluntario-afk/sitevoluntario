@@ -1,4 +1,9 @@
 .demo-banner{max-width:1088px;margin:0 auto;padding:10px 18px;border-radius:7px;background:#fff0d3;color:#765523;font-size:11px;line-height:1.5;text-align:center}
+.topbar-actions{display:flex;align-items:center;gap:9px}
+.edit-store-button{border:1px solid #d7ad96;background:#fff9f1;color:#a5543a;font:600 12px var(--sans);padding:10px 15px;border-radius:999px;cursor:pointer;transition:.2s}
+.edit-store-button:hover{background:#f6e9dc}
+.settings-dialog{max-width:min(94vw,560px);width:560px}
+@media(max-width:520px){.topbar-actions{gap:6px}.edit-store-button,.admin-entry{padding:9px 10px;font-size:10px}}
 .product-display{position:relative;display:grid;place-items:center;width:min(73%,300px);aspect-ratio:1;background:#fffdf7;border:13px solid #ece8dc;border-radius:50%;box-shadow:0 18px 45px #34423413;transform:rotate(-10deg)}
 .product-display:after{content:'';position:absolute;inset:13px;border:1px solid #e4dfd2;border-radius:50%}
 .product-symbol{font-size:112px;filter:drop-shadow(0 8px 8px #5a483222)}

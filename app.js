@@ -18,6 +18,7 @@
   const grid = $('#menu-grid');
   const loginDialog = $('#login-dialog');
   const adminDialog = $('#admin-dialog');
+  const storeDialog = $('#store-dialog');
   const itemForm = $('#item-form');
   const settingsForm = $('#settings-form');
   let data = structuredClone(starter);
@@ -101,6 +102,7 @@
   function render() {
     document.body.classList.toggle('admin-mode', isAdminMode);
     $('#add-product-fab').hidden = !isAdminMode;
+    $('#edit-store-button').hidden = !isAdminMode;
     $('#admin-entry').innerHTML = isAdminMode ? 'Sair da edição <span aria-hidden="true">↗</span>' : 'Área da loja <span aria-hidden="true">↗</span>';
     const shopName = data.shopName.trim() || starter.shopName;
     $('#shop-title').innerHTML = `${escapeHtml(shopName).replace(/\s+/, '<br><em>')}<\/em>`;
@@ -213,6 +215,11 @@
     itemForm.scrollIntoView({ block: 'start' });
   });
 
+  $('#edit-store-button').addEventListener('click', () => {
+    renderAdmin();
+    storeDialog.showModal();
+  });
+
   document.querySelectorAll('[data-close]').forEach((button) => button.addEventListener('click', () => {
     const dialog = document.getElementById(button.dataset.close);
     dialog.close();
@@ -258,6 +265,7 @@
     data.whatsapp = settingsForm.elements.whatsapp.value.trim();
     if (await persist()) {
       render();
+      storeDialog.close();
       showToast('Apresentação atualizada!');
     }
   });

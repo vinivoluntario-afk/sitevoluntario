@@ -11,7 +11,10 @@
 <body>
   <header class="topbar">
     <a class="brand" href="#inicio" aria-label="Vitrine da loja, início"><span class="brand-mark">✳</span><span id="brand-name">Sua Loja</span></a>
-    <button class="admin-entry" id="admin-entry" type="button">Área da loja <span aria-hidden="true">↗</span></button>
+    <div class="topbar-actions">
+      <button class="edit-store-button" id="edit-store-button" type="button" hidden>Editar vitrine</button>
+      <button class="admin-entry" id="admin-entry" type="button">Área da loja <span aria-hidden="true">↗</span></button>
+    </div>
   </header>
   <div class="demo-banner" id="demo-banner" hidden>Modo de demonstração: para os clientes verem seus itens em outros aparelhos, conecte o banco compartilhado. Veja o README.</div>
 
@@ -53,15 +56,8 @@
 
   <dialog id="admin-dialog" class="dialog admin-dialog">
     <div class="admin-panel">
-      <div class="admin-top"><div><p class="eyebrow">SEU ESPAÇO</p><h2>Editar vitrine</h2></div><button class="close-button" type="button" data-close="admin-dialog" aria-label="Fechar">×</button></div>
+      <div class="admin-top"><div><p class="eyebrow">PRODUTOS DA LOJA</p><h2>Gerenciar produtos</h2></div><button class="close-button" type="button" data-close="admin-dialog" aria-label="Fechar">×</button></div>
       <p class="admin-intro">Cadastre e organize os produtos da sua loja.</p>
-      <form id="settings-form" class="settings-form">
-        <label>Nome do negócio<input name="shopName" maxlength="48" required></label>
-        <label>Uma frase sobre você<input name="shopDescription" maxlength="110"></label>
-        <label>WhatsApp para pedidos <small>(opcional, com DDI e DDD)</small><input name="whatsapp" inputmode="tel" placeholder="5571999999999"></label>
-        <button class="button button-secondary" type="submit">Salvar apresentação</button>
-      </form>
-      <div class="admin-divider"></div>
       <div class="admin-subheading"><div><p class="eyebrow">PRODUTOS DA LOJA</p><h3 id="item-form-title">Adicionar produto</h3></div></div>
       <form id="item-form" class="item-form">
         <input type="hidden" name="id">
@@ -75,6 +71,18 @@
       <div class="admin-subheading list-heading"><div><p class="eyebrow">NA SUA VITRINE</p><h3>Produtos cadastrados <span id="item-count">0</span></h3></div></div>
       <div class="admin-items" id="admin-items"></div>
       <div class="admin-bottom"><span>Os dados ficam neste dispositivo.</span><button class="text-button" id="logout-button" type="button">Sair da área da loja</button></div>
+    </div>
+  </dialog>
+  <dialog id="store-dialog" class="dialog settings-dialog">
+    <div class="admin-panel">
+      <div class="admin-top"><div><p class="eyebrow">IDENTIDADE DA LOJA</p><h2>Editar vitrine</h2></div><button class="close-button" type="button" data-close="store-dialog" aria-label="Fechar">×</button></div>
+      <p class="admin-intro">Atualize o nome, a apresentação e o contato que aparecem para os clientes.</p>
+      <form id="settings-form" class="settings-form">
+        <label>Nome da loja<input name="shopName" maxlength="48" required></label>
+        <label>Descrição da vitrine<input name="shopDescription" maxlength="110" placeholder="Ex.: Moda e acessórios para o dia a dia"></label>
+        <label>WhatsApp para contato <small>(opcional, com DDI e DDD)</small><input name="whatsapp" inputmode="tel" placeholder="5571999999999"></label>
+        <button class="button button-primary" type="submit">Salvar vitrine <span>→</span></button>
+      </form>
     </div>
   </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
