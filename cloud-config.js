@@ -2,5 +2,5 @@
 // desde que as políticas RLS do README estejam aplicadas corretamente.
 window.MENU_CONFIG = {
   supabaseUrl: 'https://rgqpltwufdiminppbjuw.supabase.co',
-  supabaseAnonKey: 'SUA_PUBLISHABLE_KEY'
+  supabaseAnonKey: 'sb_publishable_cpEsfEaDH4yg6XMa3rPABQ_omVgR1pC'
 };

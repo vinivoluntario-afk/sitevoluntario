@@ -42,7 +42,7 @@
     if (!cloudEnabled) return local;
     try {
       const response = await fetch(`${cloud.supabaseUrl.replace(/\/$/, '')}/rest/v1/site_menu?id=eq.1&select=payload`, {
-        headers: { apikey: cloud.supabaseAnonKey, Authorization: `Bearer ${cloud.supabaseAnonKey}` }
+        headers: { apikey: cloud.supabaseAnonKey }
       });
       if (!response.ok) throw new Error('Não foi possível carregar a vitrine compartilhada.');
       const rows = await response.json();
@@ -69,7 +69,6 @@
         method: 'POST',
         headers: {
           apikey: cloud.supabaseAnonKey,
-          Authorization: `Bearer ${cloud.supabaseAnonKey}`,
           'Content-Type': 'application/json',
           Prefer: 'resolution=merge-duplicates,return=minimal'
         },
