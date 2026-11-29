@@ -129,6 +129,8 @@
 
   function renderAdmin() {
     settingsForm.elements.shopName.value = data.shopName;
+    settingsForm.elements.shopDescription.value = data.shopDescription || '';
+    settingsForm.elements.whatsapp.value = data.whatsapp || '';
     $('.admin-bottom > span').textContent = cloudEnabled ? 'As alterações são compartilhadas com os clientes.' : 'Os dados ficam neste dispositivo.';
     $('#item-count').textContent = `(${data.items.length})`;
     const list = $('#admin-items');
@@ -260,10 +262,12 @@
   settingsForm.addEventListener('submit', async (event) => {
     event.preventDefault();
     data.shopName = settingsForm.elements.shopName.value.trim() || starter.shopName;
+    data.shopDescription = settingsForm.elements.shopDescription.value.trim();
+    data.whatsapp = settingsForm.elements.whatsapp.value.trim();
     if (await persist()) {
       render();
       storeDialog.close();
-      showToast('Nome da loja atualizado!');
+      showToast('Dados da loja atualizados!');
     }
   });
 
