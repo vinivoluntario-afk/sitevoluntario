@@ -106,7 +106,7 @@
     $('#admin-entry').innerHTML = isAdminMode ? 'Sair da edição <span aria-hidden="true">↗</span>' : 'Área da loja <span aria-hidden="true">↗</span>';
     const shopName = data.shopName.trim() || starter.shopName;
     $('#shop-title').innerHTML = `${escapeHtml(shopName).replace(/\s+/, '<br><em>')}<\/em>`;
-    if (!shopName.includes(' ')) $('#shop-title').innerHTML = `${escapeHtml(shopName)}<br><em>Vitrine</em>`;
+    if (!shopName.includes(' ')) $('#shop-title').textContent = shopName;
     $('#brand-name').textContent = shopName;
     document.title = `${shopName} | Vitrine de Produtos`;
     $('#shop-description').textContent = data.shopDescription || 'Conheça nossos produtos e encontre o que procura.';
@@ -129,8 +129,6 @@
 
   function renderAdmin() {
     settingsForm.elements.shopName.value = data.shopName;
-    settingsForm.elements.shopDescription.value = data.shopDescription;
-    settingsForm.elements.whatsapp.value = data.whatsapp;
     $('.admin-bottom > span').textContent = cloudEnabled ? 'As alterações são compartilhadas com os clientes.' : 'Os dados ficam neste dispositivo.';
     $('#item-count').textContent = `(${data.items.length})`;
     const list = $('#admin-items');
@@ -227,11 +225,12 @@
   }));
 
   document.querySelectorAll('.dialog').forEach((dialog) => dialog.addEventListener('click', (event) => {
-    if (event.target === dialog) {
+    if (event.target === dialog && dialog === loginDialog) {
       dialog.close();
-      if (dialog === adminDialog) clearItemForm();
     }
   }));
+
+  [adminDialog, storeDialog].forEach((dialog) => dialog.addEventListener('cancel', (event) => event.preventDefault()));
 
   tabs.addEventListener('click', (event) => {
     const button = event.target.closest('[data-category]');
@@ -261,12 +260,10 @@
   settingsForm.addEventListener('submit', async (event) => {
     event.preventDefault();
     data.shopName = settingsForm.elements.shopName.value.trim() || starter.shopName;
-    data.shopDescription = settingsForm.elements.shopDescription.value.trim();
-    data.whatsapp = settingsForm.elements.whatsapp.value.trim();
     if (await persist()) {
       render();
       storeDialog.close();
-      showToast('Apresentação atualizada!');
+      showToast('Nome da loja atualizado!');
     }
   });
 

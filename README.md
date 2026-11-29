@@ -9,7 +9,7 @@ Abra `index.html` no navegador. Entre em **Área da loja** com o acesso de demon
 - Usuário: `lojista`
 - Senha: `vitrine123`
 
-Cadastre produtos pela área da loja. Cada rótulo usado nos produtos cria uma categoria automaticamente. Configure o nome, a apresentação e o WhatsApp da loja. As fotos são reduzidas no navegador antes de serem guardadas. Ao entrar no modo de edição, use a lixeira no próprio produto para removê-lo ou o botão `+` para cadastrar outro.
+Cadastre produtos pela área da loja. Cada rótulo usado nos produtos cria uma categoria automaticamente. O nome da loja pode ser alterado pelo botão no topo durante o modo de edição. As fotos são reduzidas no navegador antes de serem guardadas. Ao entrar no modo de edição, use a lixeira no próprio produto para removê-lo ou o botão `+` para cadastrar outro.
 
 ## Publicar gratuitamente
 

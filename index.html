@@ -12,7 +12,7 @@
   <header class="topbar">
     <a class="brand" href="#inicio" aria-label="Vitrine da loja, início"><span class="brand-mark">✳</span><span id="brand-name">Sua Loja</span></a>
     <div class="topbar-actions">
-      <button class="edit-store-button" id="edit-store-button" type="button" hidden>Editar vitrine</button>
+      <button class="edit-store-button" id="edit-store-button" type="button" hidden>Editar nome da loja</button>
       <button class="admin-entry" id="admin-entry" type="button">Área da loja <span aria-hidden="true">↗</span></button>
     </div>
   </header>
@@ -75,13 +75,11 @@
   </dialog>
   <dialog id="store-dialog" class="dialog settings-dialog">
     <div class="admin-panel">
-      <div class="admin-top"><div><p class="eyebrow">IDENTIDADE DA LOJA</p><h2>Editar vitrine</h2></div><button class="close-button" type="button" data-close="store-dialog" aria-label="Fechar">×</button></div>
-      <p class="admin-intro">Atualize o nome, a apresentação e o contato que aparecem para os clientes.</p>
+      <div class="admin-top"><div><p class="eyebrow">IDENTIDADE DA LOJA</p><h2>Editar nome da loja</h2></div><button class="close-button" type="button" data-close="store-dialog" aria-label="Fechar">×</button></div>
+      <p class="admin-intro">Esse nome aparece no cabeçalho e no rodapé da página.</p>
       <form id="settings-form" class="settings-form">
         <label>Nome da loja<input name="shopName" maxlength="48" required></label>
-        <label>Descrição da vitrine<input name="shopDescription" maxlength="110" placeholder="Ex.: Moda e acessórios para o dia a dia"></label>
-        <label>WhatsApp para contato <small>(opcional, com DDI e DDD)</small><input name="whatsapp" inputmode="tel" placeholder="5571999999999"></label>
-        <button class="button button-primary" type="submit">Salvar vitrine <span>→</span></button>
+        <button class="button button-primary" type="submit">Salvar nome <span>→</span></button>
       </form>
     </div>
   </dialog>
