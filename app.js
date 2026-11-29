@@ -10,6 +10,7 @@
     shopName: 'Sua Loja',
     shopDescription: 'Conheça nossos produtos e encontre o que procura.',
     whatsapp: '',
+    categories: [],
     items: []
   };
 
@@ -19,8 +20,10 @@
   const loginDialog = $('#login-dialog');
   const adminDialog = $('#admin-dialog');
   const storeDialog = $('#store-dialog');
+  const labelsDialog = $('#labels-dialog');
   const itemForm = $('#item-form');
   const settingsForm = $('#settings-form');
+  const labelForm = $('#label-form');
   let data = structuredClone(starter);
   let isAdminMode = sessionStorage.getItem('feito-por-aqui-admin') === 'sim';
   let activeCategory = 'Todos';
@@ -31,7 +34,7 @@
   function readLocalData() {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-      if (saved && Array.isArray(saved.items)) return { ...starter, ...saved };
+      if (saved && Array.isArray(saved.items)) return { ...starter, ...saved, categories: Array.isArray(saved.categories) ? saved.categories : [] };
     } catch (error) {
       console.warn('Não foi possível ler o cardápio salvo.', error);
     }
@@ -47,7 +50,7 @@
       });
       if (!response.ok) throw new Error('Não foi possível carregar a vitrine compartilhada.');
       const rows = await response.json();
-      if (rows[0]?.payload && Array.isArray(rows[0].payload.items)) return { ...starter, ...rows[0].payload };
+      if (rows[0]?.payload && Array.isArray(rows[0].payload.items)) return { ...starter, ...rows[0].payload, categories: Array.isArray(rows[0].payload.categories) ? rows[0].payload.categories : [] };
       return starter;
     } catch (error) {
       $('#demo-banner').hidden = false;
@@ -99,10 +102,25 @@
     return `https://wa.me/${number}?text=${text}`;
   }
 
+  function categoryNames() {
+    const names = [...(data.categories || []), ...data.items.map((item) => item.category || '')]
+      .map((name) => String(name).trim()).filter(Boolean);
+    return names.filter((name, index) => names.findIndex((entry) => entry.toLocaleLowerCase() === name.toLocaleLowerCase()) === index);
+  }
+
+  function updateCategoryPicker(selected = itemForm.elements.category.value) {
+    const picker = itemForm.elements.category;
+    const categories = categoryNames();
+    const placeholder = categories.length ? 'Selecione um rótulo' : 'Crie um rótulo primeiro';
+    picker.innerHTML = `<option value="" disabled>${placeholder}</option>${categories.map((name) => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('')}`;
+    picker.value = categories.includes(selected) ? selected : '';
+  }
+
   function render() {
     document.body.classList.toggle('admin-mode', isAdminMode);
     $('#add-product-fab').hidden = !isAdminMode;
     $('#edit-store-button').hidden = !isAdminMode;
+    $('#manage-labels-button').hidden = !isAdminMode;
     $('#admin-entry').innerHTML = isAdminMode ? 'Sair da edição <span aria-hidden="true">↗</span>' : 'Área da loja <span aria-hidden="true">↗</span>';
     const shopName = data.shopName.trim() || starter.shopName;
     $('#shop-title').innerHTML = `${escapeHtml(shopName).replace(/\s+/, '<br><em>')}<\/em>`;
@@ -111,9 +129,10 @@
     document.title = `${shopName} | Vitrine de Produtos`;
     $('#shop-description').textContent = data.shopDescription || 'Conheça nossos produtos e encontre o que procura.';
     $('#footer-name').textContent = data.shopName;
-    const categories = [...new Set(data.items.map((item) => item.category.trim()).filter(Boolean))];
+    const categories = categoryNames();
     if (!categories.includes(activeCategory)) activeCategory = 'Todos';
     const allTabs = ['Todos', ...categories];
+    updateCategoryPicker();
     tabs.innerHTML = allTabs.map((category) => `<button class="category-tab${category === activeCategory ? ' active' : ''}" type="button" data-category="${escapeHtml(category)}" aria-pressed="${category === activeCategory}">${escapeHtml(category)}</button>`).join('');
     const visible = data.items.filter((item) => activeCategory === 'Todos' || item.category.trim() === activeCategory);
     if (!visible.length) {
@@ -133,6 +152,9 @@
     settingsForm.elements.whatsapp.value = data.whatsapp || '';
     $('.admin-bottom > span').textContent = cloudEnabled ? 'As alterações são compartilhadas com os clientes.' : 'Os dados ficam neste dispositivo.';
     $('#item-count').textContent = `(${data.items.length})`;
+    updateCategoryPicker();
+    const labels = categoryNames();
+    $('#label-list').innerHTML = labels.length ? labels.map((name) => `<span class="label-chip">${escapeHtml(name)}</span>`).join('') : '<span class="admin-empty">Nenhum rótulo criado ainda.</span>';
     const list = $('#admin-items');
     if (!data.items.length) {
       list.innerHTML = '<div class="admin-empty">Nenhum item cadastrado ainda.</div>';
@@ -218,6 +240,37 @@
   $('#edit-store-button').addEventListener('click', () => {
     renderAdmin();
     storeDialog.showModal();
+  });
+
+  function openLabelsDialog() {
+    renderAdmin();
+    labelForm.reset();
+    labelsDialog.showModal();
+  }
+
+  $('#manage-labels-button').addEventListener('click', openLabelsDialog);
+  $('#create-label-from-product').addEventListener('click', openLabelsDialog);
+
+  labelForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const name = labelForm.elements.labelName.value.trim();
+    if (!name) return;
+    if (categoryNames().some((label) => label.toLocaleLowerCase() === name.toLocaleLowerCase())) {
+      showToast('Esse rótulo já existe.');
+      return;
+    }
+    const previousCategories = data.categories;
+    data.categories = [...(data.categories || []), name];
+    if (await persist()) {
+      render();
+      renderAdmin();
+      updateCategoryPicker(name);
+      labelForm.reset();
+      labelsDialog.close();
+      showToast('Rótulo criado!');
+    } else {
+      data.categories = previousCategories;
+    }
   });
 
   document.querySelectorAll('[data-close]').forEach((button) => button.addEventListener('click', () => {

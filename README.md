@@ -9,7 +9,7 @@ Abra `index.html` no navegador. Entre em **Área da loja** com o acesso de demon
 - Usuário: `lojista`
 - Senha: `vitrine123`
 
-Cadastre produtos pela área da loja. Cada rótulo usado nos produtos cria uma categoria automaticamente. Nome, descrição e WhatsApp da loja são editados pelo botão **Editar loja** no topo durante o modo de edição. As fotos são reduzidas no navegador antes de serem guardadas. Ao entrar no modo de edição, use a lixeira no próprio produto para removê-lo ou o botão `+` para cadastrar outro.
+Cadastre produtos pela área da loja. Crie rótulos no botão **Rótulos**; eles aparecem como abas e podem ser escolhidos no seletor do formulário de produto. Nome, descrição e WhatsApp da loja são editados pelo botão **Editar loja** no topo durante o modo de edição. As fotos são reduzidas no navegador antes de serem guardadas. Ao entrar no modo de edição, use a lixeira no próprio produto para removê-lo ou o botão `+` para cadastrar outro.
 
 ## Publicar gratuitamente
 
@@ -25,7 +25,7 @@ O site agora aceita um banco Supabase compartilhado. Sem configurá-lo, continua
 ```sql
 create table if not exists public.site_menu (
   id smallint primary key check (id = 1),
-  payload jsonb not null default '{"shopName":"Sua Loja","shopDescription":"","whatsapp":"","items":[]} '
+  payload jsonb not null default '{"shopName":"Sua Loja","shopDescription":"","whatsapp":"","categories":[],"items":[]} '
 );
 
 alter table public.site_menu enable row level security;

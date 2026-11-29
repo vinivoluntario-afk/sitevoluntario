@@ -12,6 +12,7 @@
   <header class="topbar">
     <a class="brand" href="#inicio" aria-label="Vitrine da loja, início"><span class="brand-mark">✳</span><span id="brand-name">Sua Loja</span></a>
     <div class="topbar-actions">
+      <button class="labels-button" id="manage-labels-button" type="button" hidden>Rótulos</button>
       <button class="edit-store-button" id="edit-store-button" type="button" hidden>Editar loja</button>
       <button class="admin-entry" id="admin-entry" type="button">Área da loja <span aria-hidden="true">↗</span></button>
     </div>
@@ -23,10 +24,13 @@
       <div class="hero-copy">
         <p class="eyebrow">CONHEÇA A NOSSA LOJA</p>
         <h1 id="shop-title">Sua<br><em>Loja</em></h1>
+      </div>
+      <div class="hero-side">
+        <p class="hero-side-label">PRODUTOS ESCOLHIDOS PARA VOCÊ</p>
         <p class="hero-description" id="shop-description">Conheça nossos produtos e encontre o que procura.</p>
+        <p class="hero-side-note">Explore as categorias e descubra tudo o que a loja preparou.</p>
         <a class="contact-link" id="contact-link" href="#cardapio">Explorar produtos <span>↓</span></a>
       </div>
-      <div class="hero-art" aria-hidden="true"><span class="sun"></span><div class="art-paper"><p class="art-kicker">SELEÇÃO DA LOJA</p><p class="art-title">Boas<br><em>escolhas.</em></p><span class="art-rule"></span><p class="art-caption">novidades para descobrir</p></div><span class="art-tag">feito para<br>você</span><span class="art-dot art-dot-one"></span><span class="art-dot art-dot-two"></span></div>
     </section>
 
     <section class="menu-section" id="cardapio">
@@ -63,7 +67,7 @@
         <input type="hidden" name="id">
         <div class="form-two"><label>Nome do produto<input name="name" maxlength="48" required placeholder="Ex.: Bolsa transversal"></label><label>Preço (R$)<input name="price" type="number" min="0" step="0.01" required placeholder="89,90"></label></div>
         <label>Descrição<textarea name="description" maxlength="140" rows="2" placeholder="Detalhes, materiais, tamanhos ou características..."></textarea></label>
-        <div class="form-two"><label>Rótulo / categoria<input name="category" maxlength="28" required placeholder="Ex.: Acessórios"></label><label>Foto do produto<input name="photo" type="file" accept="image/*"><small class="file-help">Opcional · a imagem é reduzida para caber melhor.</small></label></div>
+        <div class="form-two"><label>Rótulo / categoria<select name="category" required></select><button class="inline-label-button" id="create-label-from-product" type="button">+ Criar rótulo</button></label><label>Foto do produto<input name="photo" type="file" accept="image/*"><small class="file-help">Opcional · a imagem é reduzida para caber melhor.</small></label></div>
         <div id="photo-preview-wrap" class="photo-preview-wrap" hidden><img id="photo-preview" alt="Prévia da foto"><button type="button" id="remove-photo" class="text-button">Remover foto</button></div>
         <div class="form-actions"><button class="button button-primary" type="submit" id="save-item">Adicionar produto <span>→</span></button><button class="button button-quiet" type="button" id="cancel-edit" hidden>Cancelar edição</button></div>
       </form>
@@ -83,6 +87,17 @@
         <label>WhatsApp para contato <small>(opcional, com DDI e DDD)</small><input name="whatsapp" inputmode="tel" placeholder="5571999999999"></label>
         <button class="button button-primary" type="submit">Salvar alterações <span>→</span></button>
       </form>
+    </div>
+  </dialog>
+  <dialog id="labels-dialog" class="dialog settings-dialog">
+    <div class="admin-panel">
+      <div class="admin-top"><div><p class="eyebrow">ORGANIZE SEUS PRODUTOS</p><h2>Criar rótulo</h2></div><button class="close-button" type="button" data-close="labels-dialog" aria-label="Fechar">×</button></div>
+      <p class="admin-intro">Cada rótulo vira uma aba para os clientes navegarem.</p>
+      <form id="label-form" class="settings-form">
+        <label>Nome do rótulo<input name="labelName" maxlength="28" required placeholder="Ex.: Acessórios"></label>
+        <button class="button button-primary" type="submit">Criar rótulo <span>→</span></button>
+      </form>
+      <div class="label-list-wrap"><p class="eyebrow">RÓTULOS DISPONÍVEIS</p><div class="label-list" id="label-list"></div></div>
     </div>
   </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
